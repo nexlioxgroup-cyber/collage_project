@@ -40,10 +40,15 @@ export async function POST(request: Request) {
 
   await setSessionCookie({ id: user.id, email: user.email, name: user.name, role: user.role });
 
+  const verifyUrl = env.appUrl + "/verify-email?token=" + raw;
+
   return ok(
     {
       user: { id: user.id, email: user.email, name: user.name, role: user.role },
-      verifyUrl: env.appUrl + "/verify-email?token=" + raw,
+      email: user.email,
+      emailVerificationRequired: process.env.EMAIL_VERIFICATION_REQUIRED === "true",
+      verifyUrl,
+      devVerifyUrl: process.env.NODE_ENV === "production" ? undefined : verifyUrl,
     },
     "Account created. Please verify your email.",
     201,

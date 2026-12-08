@@ -2,11 +2,15 @@ import { hashPassword, setSessionCookie } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { fail, ok, parseJson } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { uniqueSlug } from "@/lib/slug";
 import { pharmacyRegisterSchema } from "@/modules/validation";
 import { PharmacyStatus } from "@prisma/client";
 
 export async function POST(request: Request) {
+  const limited = rateLimit(`register-pharmacy:${clientIp(request)}`, 5, 10 * 60_000);
+  if (!limited.ok) return fail("RATE_LIMITED", "Too many attempts. Try again later.", 429);
+
   const body = await parseJson<unknown>(request);
   const parsed = pharmacyRegisterSchema.safeParse(body);
   if (!parsed.success) return fail("VALIDATION_ERROR", "Please check the pharmacy details.", 422, parsed.error.flatten());
@@ -35,7 +39,9 @@ export async function POST(request: Request) {
       data: {
         slug,
         name: d.pharmacyName,
-        description: d.description,
+        description:
+          d.description?.trim() ||
+          `${d.pharmacyName} is a licensed ${d.pharmacyType.toLowerCase()} pharmacy serving ${d.city}.`,
         phone: d.pharmacyPhone,
         email: d.pharmacyEmail,
         address: d.address,

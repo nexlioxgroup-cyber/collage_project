@@ -93,10 +93,6 @@ export function InventoryTable({ pharmacyId, items }: { pharmacyId: string; item
             </li>
           ))}
         </ul>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- downloads the CSV template */}
-        <a className="mt-2 inline-block text-xs text-brand" href="/api/inventory/import">
-          Download CSV template
-        </a>
       </div>
       <div className="mt-4 flex gap-2">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search inventory" />

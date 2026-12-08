@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { HeartPulse, MapPinned, Menu, Search, UserRound } from "lucide-react";
+import { HeartPulse, LayoutDashboard, LogOut, MapPinned, Menu, Search, Store, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "./ui/button";
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/pharmacies", label: "Find Pharmacies" },
+  { href: "/pharmacies", label: "Pharmacies" },
   { href: "/medicines", label: "Medicines" },
   { href: "/map", label: "Map" },
 ];
@@ -22,72 +22,133 @@ export function SiteHeader({ role }: { role?: string | null }) {
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
+    setOpen(false);
     router.push("/");
     router.refresh();
   }
 
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-[color-mix(in_srgb,var(--background)_82%,white)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+      <div className="container-page flex items-center justify-between gap-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-soft">
             <HeartPulse className="h-5 w-5" />
           </span>
           <span className="font-serif text-xl">MediFind</span>
         </Link>
-        <nav className="hidden items-center gap-6 md:flex">
+
+        <nav className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className={`text-sm ${pathname === l.href ? "font-semibold text-brand" : "text-muted hover:text-foreground"}`}
+              className={`rounded-full px-3.5 py-2 text-sm transition ${
+                isActive(l.href) ? "bg-brand/10 font-semibold text-brand" : "text-muted hover:bg-white/70 hover:text-foreground"
+              }`}
             >
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
-          <Link href="/medicines" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-3 text-sm text-muted">
+
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            href="/medicines"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-3.5 text-sm text-muted transition hover:border-brand/40 hover:text-foreground"
+          >
             <Search className="h-4 w-4" /> Search
           </Link>
           {role ? (
             <>
               <Link href={dash}>
                 <Button variant="outline" size="sm">
-                  <UserRound className="h-4 w-4" /> Dashboard
+                  <LayoutDashboard className="h-4 w-4" /> Dashboard
                 </Button>
               </Link>
               <Button variant="ghost" size="sm" onClick={logout}>
-                Logout
+                <LogOut className="h-4 w-4" /> Logout
               </Button>
             </>
           ) : (
             <>
               <Link href="/login">
                 <Button variant="ghost" size="sm">
-                  Login
+                  Sign in
+                </Button>
+              </Link>
+              <Link href="/register">
+                <Button size="sm">
+                  <UserRound className="h-4 w-4" /> Get started
                 </Button>
               </Link>
               <Link href="/register/pharmacy">
-                <Button size="sm">Register Your Pharmacy</Button>
+                <Button variant="soft" size="sm">
+                  <Store className="h-4 w-4" /> For pharmacies
+                </Button>
               </Link>
             </>
           )}
         </div>
-        <button className="md:hidden" onClick={() => setOpen((v) => !v)} aria-label="Open menu">
-          <Menu />
+
+        <button
+          className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-white lg:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Close menu" : "Open menu"}
+        >
+          {open ? <X /> : <Menu />}
         </button>
       </div>
+
       {open ? (
-        <div className="space-y-2 border-t border-line px-4 py-3 md:hidden">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="block py-1" onClick={() => setOpen(false)}>
-              {l.label}
-            </Link>
-          ))}
-          <Link href={role ? dash : "/login"} className="block py-1">
-            {role ? "Dashboard" : "Login"}
-          </Link>
+        <div className="border-t border-line bg-card px-4 py-4 lg:hidden">
+          <nav className="space-y-1">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`block rounded-xl px-3 py-2 text-sm ${
+                  isActive(l.href) ? "bg-brand/10 font-semibold text-brand" : "text-foreground"
+                }`}
+                onClick={() => setOpen(false)}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-4 grid gap-2">
+            {role ? (
+              <>
+                <Link href={dash} onClick={() => setOpen(false)}>
+                  <Button variant="outline" className="w-full">
+                    <LayoutDashboard className="h-4 w-4" /> Dashboard
+                  </Button>
+                </Link>
+                <Button variant="ghost" className="w-full" onClick={logout}>
+                  <LogOut className="h-4 w-4" /> Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" onClick={() => setOpen(false)}>
+                  <Button variant="outline" className="w-full">
+                    Sign in
+                  </Button>
+                </Link>
+                <Link href="/register" onClick={() => setOpen(false)}>
+                  <Button className="w-full">
+                    <UserRound className="h-4 w-4" /> Create account
+                  </Button>
+                </Link>
+                <Link href="/register/pharmacy" onClick={() => setOpen(false)}>
+                  <Button variant="soft" className="w-full">
+                    <Store className="h-4 w-4" /> Register pharmacy
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       ) : null}
     </header>

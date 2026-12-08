@@ -10,13 +10,14 @@ export function Badge({
   tone = "brand",
 }: {
   children: ReactNode;
-  tone?: "brand" | "warn" | "muted" | "good";
+  tone?: "brand" | "warn" | "muted" | "good" | "accent";
 }) {
   const map = {
     brand: "bg-brand/10 text-brand",
     warn: "bg-amber-100 text-amber-800",
     muted: "bg-black/5 text-muted",
     good: "bg-emerald-100 text-emerald-800",
+    accent: "bg-accent/10 text-accent",
   };
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${map[tone]}`}>{children}</span>;
 }

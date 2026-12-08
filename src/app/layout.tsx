@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SiteHeader, MobileNav } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { getSession } from "@/lib/auth";
 
 const sans = Plus_Jakarta_Sans({
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <SiteHeader role={session?.role} />
           {children}
+          <SiteFooter />
           <MobileNav />
         </Providers>
       </body>
