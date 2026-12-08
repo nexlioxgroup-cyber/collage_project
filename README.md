@@ -81,6 +81,7 @@ Ordering, payments, and delivery models exist but checkout is **request / reserv
 
 ## Documentation
 
+- [RUN_PROJECT.md](./docs/RUN_PROJECT.md) — step-by-step setup and running guide
 - [ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 - [DATABASE_DESIGN.md](./docs/DATABASE_DESIGN.md)
 - [API_DOCUMENTATION.md](./docs/API_DOCUMENTATION.md)
